@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pl">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popeye - test Piper</title>
+<body style="font:18px system-ui;padding:20px;background:#eef4f8">
+<h2>Popeye - test Piper</h2>
+
+<textarea id="text" rows="5" style="width:100%">Dzień dobry. Witamy na wyspie Karimunjawa. Życzymy pięknego dnia i udanego wypoczynku.</textarea>
+
+<button id="start" style="width:100%;padding:15px;margin-top:15px">
+Test polskiego głosu
+</button>
+
+<p id="status">Gotowy do testu.</p>
+<audio id="audio" controls style="width:100%"></audio>
+
+<script type="module">
+const button = document.getElementById('start');
+const status = document.getElementById('status');
+const audio = document.getElementById('audio');
+let url;
+
+button.onclick = async () => {
+  button.disabled = true;
+  status.textContent = 'Ładowanie modelu. Proszę czekać...';
+
+  try {
+    const { generate } = await import('./bridge.js');
+    const blob = await generate(
+      document.getElementById('text').value
+    );
+
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(blob);
+    audio.src = url;
+    status.textContent = 'Głos gotowy.';
+
+    try {
+      await audio.play();
+    } catch {
+      status.textContent = 'Naciśnij odtwarzanie.';
+    }
+  } catch (error) {
+    status.textContent = 'Błąd: ' + error.message;
+  } finally {
+    button.disabled = false;
+  }
+};
+</script>
+</body>
+</html>
